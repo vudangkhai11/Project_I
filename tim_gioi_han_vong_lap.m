@@ -2,12 +2,12 @@ clear; clc; close all;
 cfg = config_params();
 
 % Khảo sát 1000 frame tại SNR = 12 dB (vùng nhạy cảm nhất của 64-QAM)
-cfg.N_sym = 2000;          
-snrTestDb = 12;           
+cfg.N_sym = 2000;
+snrTestDb = 12;
 snrLin = 10^(snrTestDb / 10);
 
 % Khảo sát từ vòng 1 đến vòng 10
-iterList = 1:10; 
+iterList = 1:10;
 cfg.iter_list = iterList;
 
 rng(cfg.seed);

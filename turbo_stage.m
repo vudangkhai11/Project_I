@@ -1,14 +1,14 @@
 function varargout = turbo_stage(action, varargin)
 %TURBO_STAGE Encode or decode the rate~1/3 RSC Turbo code.
-switch lower(action)
-    case 'encode'
-        varargout{1} = turbo_encode_rsc(varargin{1}, varargin{2});
-    case 'decode'
-        varargout{1} = turbo_decode_maxlog(varargin{1}, varargin{2}, varargin{3}, ...
-            varargin{4}, varargin{5}, varargin{6});
-    otherwise
-        error('turbo_stage:UnknownAction', 'Action must be encode or decode.');
-end
+    switch lower(action)
+        case 'encode'
+            varargout{1} = turbo_encode_rsc(varargin{1}, varargin{2});
+        case 'decode'
+            varargout{1} = turbo_decode_maxlog(varargin{1}, varargin{2}, varargin{3}, ...
+                varargin{4}, varargin{5}, varargin{6});
+        otherwise
+            error('turbo_stage:UnknownAction', 'Action must be encode or decode.');
+    end
 end
 
 function coded = turbo_encode_rsc(u, pi)
@@ -34,29 +34,29 @@ Le1 = zeros(K,1);
 maxIter = max(iterList);
 uhat = zeros(K, numel(iterList)); % Luu ket qua ung voi tung moc vong lap
 
-for it = 1:maxIter
-    % Decoder 1
-    [~, Le1] = rsc_bcjr_maxlog(Lsys, Lp1, La1);
+    for it = 1:maxIter
+        % Decoder 1
+        [~, Le1] = rsc_bcjr_maxlog(Lsys, Lp1, La1);
 
-    % Interleave extrinsic -> a priori cho Decoder 2
-    La2 = Le1(pi);
+        % Interleave extrinsic -> a priori cho Decoder 2
+        La2 = Le1(pi);
 
-    % Decoder 2 (tren chuoi da dan xen)
-    [~, Le2_i] = rsc_bcjr_maxlog(Lsys_i, Lp2, La2);
+        % Decoder 2 (tren chuoi da dan xen)
+        [~, Le2_i] = rsc_bcjr_maxlog(Lsys_i, Lp2, La2);
 
-    % Deinterleave extrinsic tro lai
-    Le2 = Le2_i(invpi);
+        % Deinterleave extrinsic tro lai
+        Le2 = Le2_i(invpi);
 
-    % Cap nhat a priori cho vong tiep theo
-    La1 = Le2;
+        % Cap nhat a priori cho vong tiep theo
+        La1 = Le2;
 
-    % KIEM TRA: Neu vong lap hien tai nam trong danh sach moc can luu
-    idx = find(iterList == it);
-    if ~isempty(idx)
-        L_final = Lsys + La1 + Le1;
-        uhat(:, idx) = (L_final < 0);
+        % KIEM TRA: Neu vong lap hien tai nam trong danh sach moc can luu
+        idx = find(iterList == it);
+        if ~isempty(idx)
+            L_final = Lsys + La1 + Le1;
+            uhat(:, idx) = (L_final < 0);
+        end
     end
-end
 end
 
 
